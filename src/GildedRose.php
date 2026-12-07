@@ -21,6 +21,7 @@ final class GildedRose
         private array $items,
         private readonly ItemUpdaterFactory $updaters = new ItemUpdaterFactory(),
     ) {
+        self::assertOnlyItems($items);
     }
 
     public function updateQuality(): void
@@ -38,5 +39,17 @@ final class GildedRose
 
         $item->sellIn = $tomorrow->sellIn;
         $item->quality = $tomorrow->quality;
+    }
+
+    /**
+     * @param array<mixed> $items
+     */
+    private static function assertOnlyItems(array $items): void
+    {
+        foreach ($items as $position => $item) {
+            if (! $item instanceof Item) {
+                throw InvalidInventory::notAnItem($position, $item);
+            }
+        }
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests;
 
 use GildedRose\GildedRose;
+use GildedRose\InvalidInventory;
 use GildedRose\Item;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -204,6 +205,17 @@ final class GildedRoseTest extends TestCase
         $this->expectNotToPerformAssertions();
 
         (new GildedRose([]))->updateQuality();
+    }
+
+    // --- Invalid input is reported, not hidden ---
+
+    #[Test]
+    public function an_inventory_containing_something_else_than_an_item_is_rejected(): void
+    {
+        $this->expectException(InvalidInventory::class);
+        $this->expectExceptionMessage('got null at position 1');
+
+        new GildedRose([new Item(self::NORMAL, 5, 10), null]);
     }
 
     // --- Helpers ---

@@ -15,6 +15,11 @@ final readonly class DegradingItemUpdater extends AgingItemUpdater
     public function __construct(
         private int $dailyLoss,
     ) {
+        if ($dailyLoss < 1) {
+            throw new \InvalidArgumentException(
+                sprintf('The daily quality loss must be at least 1, got %d.', $dailyLoss)
+            );
+        }
     }
 
     protected function changeQualityForTheDay(ItemState $state): ItemState

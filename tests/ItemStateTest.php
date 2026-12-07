@@ -43,4 +43,11 @@ final class ItemStateTest extends TestCase
         $this->assertSame(-3, (new ItemState(5, -3))->withQualityDecreasedBy(1)->quality);
     }
 
+    #[Test]
+    public function a_degrading_item_must_lose_at_least_one_point_per_day(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        new DegradingItemUpdater(0);
+    }
 }
