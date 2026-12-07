@@ -137,13 +137,33 @@ final class GildedRoseTest extends TestCase
         $this->assertState(self::updateOnce(self::BACKSTAGE, 5, 48), 4, 50);
     }
 
-    // --- Conjured items (current behavior: treated as normal items) ---
+    // --- Conjured items ---
 
     #[Test]
-    public function a_conjured_item_currently_degrades_like_a_normal_item(): void
+    public function a_conjured_item_loses_two_quality_points_per_day(): void
     {
-        $this->assertState(self::updateOnce(self::CONJURED, 10, 20), 9, 19);
-        $this->assertState(self::updateOnce(self::CONJURED, 0, 20), -1, 18);
+        $this->assertState(self::updateOnce(self::CONJURED, 10, 20), 9, 18);
+    }
+
+    #[Test]
+    public function a_conjured_item_loses_four_quality_points_once_past_its_sell_by_date(): void
+    {
+        $this->assertState(self::updateOnce(self::CONJURED, 0, 20), -1, 16);
+        $this->assertState(self::updateOnce(self::CONJURED, -3, 20), -4, 16);
+    }
+
+    #[Test]
+    public function the_quality_of_a_conjured_item_is_never_negative(): void
+    {
+        $this->assertState(self::updateOnce(self::CONJURED, 5, 1), 4, 0);
+        $this->assertState(self::updateOnce(self::CONJURED, 5, 0), 4, 0);
+        $this->assertState(self::updateOnce(self::CONJURED, 0, 3), -1, 0);
+    }
+
+    #[Test]
+    public function any_item_whose_name_starts_with_conjured_is_conjured(): void
+    {
+        $this->assertState(self::updateOnce('Conjured Elixir of the Mongoose', 5, 10), 4, 8);
     }
 
     // --- Several items / several days ---

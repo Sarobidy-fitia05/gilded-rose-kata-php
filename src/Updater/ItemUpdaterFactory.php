@@ -19,13 +19,19 @@ final readonly class ItemUpdaterFactory
 
     private const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
 
+    private const CONJURED_PREFIX = 'Conjured';
+
     private const NORMAL_DAILY_LOSS = 1;
+
+    private const CONJURED_DAILY_LOSS = 2;
 
     private ItemUpdater $agedBrie;
 
     private ItemUpdater $sulfuras;
 
     private ItemUpdater $backstagePasses;
+
+    private ItemUpdater $conjured;
 
     private ItemUpdater $normal;
 
@@ -34,6 +40,7 @@ final readonly class ItemUpdaterFactory
         $this->agedBrie = new AgedBrieUpdater();
         $this->sulfuras = new SulfurasUpdater();
         $this->backstagePasses = new BackstagePassUpdater();
+        $this->conjured = new DegradingItemUpdater(self::CONJURED_DAILY_LOSS);
         $this->normal = new DegradingItemUpdater(self::NORMAL_DAILY_LOSS);
     }
 
@@ -43,6 +50,7 @@ final readonly class ItemUpdaterFactory
             $item->name === self::AGED_BRIE => $this->agedBrie,
             $item->name === self::SULFURAS => $this->sulfuras,
             $item->name === self::BACKSTAGE_PASSES => $this->backstagePasses,
+            str_starts_with($item->name, self::CONJURED_PREFIX) => $this->conjured,
             default => $this->normal,
         };
     }
